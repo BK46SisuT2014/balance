@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Balance · BK-46/Siuntion Sisu YJ</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/exceljs.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <header class="top">
+    <div>
+      <p class="team">BK-46/Siuntion Sisu YJ · T13</p>
+      <h1>Balance</h1>
+      <p id="file-state" class="muted" aria-live="polite">Ei avattua työkirjaa</p>
+    </div>
+    <div class="file-actions">
+      <button type="button" id="open">Avaa työkirja</button>
+      <button type="button" id="new" class="secondary">Uusi työkirja</button>
+      <button type="button" id="save" class="primary" disabled>Tallenna</button>
+      <input type="file" id="open-input" accept=".xlsx" hidden>
+    </div>
+  </header>
+
+  <p class="privacy">Tiedostot käsitellään vain tässä selaimessa. Mitään ei lähetetä palvelimelle.</p>
+
+  <nav role="tablist" aria-label="Osiot" class="tabs">
+    <button type="button" role="tab" data-tab="tab-overview" aria-selected="true" aria-controls="tab-overview">Yleiskuva</button>
+    <button type="button" role="tab" data-tab="tab-billing" aria-selected="false" aria-controls="tab-billing" tabindex="-1">Laskutus</button>
+    <button type="button" role="tab" data-tab="tab-bank" aria-selected="false" aria-controls="tab-bank" tabindex="-1">Pankki</button>
+    <button type="button" role="tab" data-tab="tab-players" aria-selected="false" aria-controls="tab-players" tabindex="-1">Pelaajat</button>
+    <button type="button" role="tab" data-tab="tab-settings" aria-selected="false" aria-controls="tab-settings" tabindex="-1">Asetukset</button>
+  </nav>
+
+  <main>
+    <section id="tab-overview" role="tabpanel" aria-label="Yleiskuva">
+      <h2>Yleiskuva</h2>
+      <div id="overview-body"></div>
+    </section>
+
+    <section id="tab-billing" role="tabpanel" aria-label="Laskutus" hidden>
+      <h2>Laskutus</h2>
+      <div id="billing-body" hidden>
+        <details open>
+          <summary>Kausilaskut viitenumerolla</summary>
+          <form id="season-form" class="panel">
+            <p id="season-info" class="muted"></p>
+            <label class="field"><span>Laskun päivä</span><input type="date" id="season-date" required></label>
+            <fieldset><legend>Pelaajat (valmiiksi valittuna ne, joilla ei vielä ole kausilaskua)</legend><div id="season-players" class="checks"></div></fieldset>
+            <button type="submit" class="primary">Luo kausilaskut</button>
+          </form>
+        </details>
+
+        <details>
+          <summary>Turnaus, Helmariliiga tai varusteet</summary>
+          <form id="event-form" class="panel">
+            <label class="field"><span>Kuvaus (näkyy laskulla)</span><input id="event-desc" placeholder="esim. Helmariliiga kevät 2027" required></label>
+            <label class="field"><span>Tili</span><select id="event-account"></select></label>
+            <label class="field"><span>Summa per pelaaja €</span><input id="event-amount" inputmode="decimal" required></label>
+            <label class="field"><span>Laskun päivä</span><input type="date" id="event-date" required></label>
+            <label class="field"><span>Eräpäivä</span><input type="date" id="event-due" required></label>
+            <fieldset><legend>Osallistujat</legend><div id="event-players" class="checks"></div></fieldset>
+            <button type="submit" class="primary">Luo laskut</button>
+          </form>
+        </details>
+
+        <details>
+          <summary>Kirjaa jo lähetetty kausilasku (ilman viitettä)</summary>
+          <form id="old-form" class="panel">
+            <p class="muted">Joulukuussa käsin lähetetyt laskut. Maksut kohdistetaan viestissä olevalla pelaajan nimellä.</p>
+            <label class="field"><span>Pelaaja</span><select id="old-player"></select></label>
+            <label class="field"><span>Laskun numero</span><input id="old-number" placeholder="2027_001"></label>
+            <label class="field"><span>Laskun päivä</span><input type="date" id="old-date" required></label>
+            <label class="field"><span>Laskulla vähennetty hyvitys € (tyhjä = Pelaajat-välilehden arvo)</span><input id="old-credit" inputmode="decimal"></label>
+            <button type="submit" class="primary">Kirjaa lasku</button>
+          </form>
+        </details>
+
+        <h3>Laskut</h3>
+        <button type="button" id="print-picked" class="secondary">Näytä valitut</button>
+        <div id="invoice-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-bank" role="tabpanel" aria-label="Pankki" hidden>
+      <h2>Pankki</h2>
+      <div id="bank-body" hidden>
+        <div class="panel">
+          <label class="file-button">Lue tiliote (CSV)<input type="file" id="bank-input" accept=".csv,.txt,text/csv"></label>
+          <p class="muted">Lataa tiliote verkkopankista CSV-muodossa. Jo luetut rivit ohitetaan, joten päällekkäiset jaksot eivät haittaa.</p>
+        </div>
+        <label class="field inline"><span>Näytä</span>
+          <select id="bank-filter"><option value="todo">Tarkistettavat</option><option value="all">Kaikki</option></select>
+        </label>
+        <div id="bank-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-players" role="tabpanel" aria-label="Pelaajat" hidden>
+      <h2>Pelaajat</h2>
+      <div id="players-body" hidden>
+        <div class="panel">
+          <label class="file-button">Tuo jäsenlista (Excel)<input type="file" id="members-input" accept=".xlsx"></label>
+          <p class="muted">Lukee PelaajaID:n ja nimen. Uudet pelaajat lisätään, nimet päivitetään, muut tiedot säilyvät.</p>
+        </div>
+        <div id="players-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-settings" role="tabpanel" aria-label="Asetukset" hidden>
+      <h2>Asetukset</h2>
+      <div id="settings-body" hidden>
+        <form id="settings-form" class="panel">
+          <div id="settings-fields"></div>
+          <button type="submit" class="primary">Päivitä asetukset</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="invoice-dialog" aria-label="Lasku">
+    <div class="dialog-bar">
+      <button type="button" id="invoice-print" class="primary">Tulosta / tallenna PDF</button>
+      <form method="dialog"><button class="secondary">Sulje</button></form>
+    </div>
+    <div id="print-area"></div>
+  </dialog>
+
+  <dialog id="reminder-dialog" aria-labelledby="reminder-title">
+    <h2 id="reminder-title">Maksumuistutus</h2>
+    <label class="field"><span>Viesti perheelle (suomi ja ruotsi)</span><textarea id="reminder-text" rows="10"></textarea></label>
+    <div class="dialog-bar">
+      <button type="button" id="reminder-copy" class="primary">Kopioi</button>
+      <form method="dialog"><button class="secondary">Sulje</button></form>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

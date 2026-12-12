@@ -1,0 +1,9 @@
+# Real bookkeeping data never goes into this public repo.
+*.xlsx
+*.xls
+*.csv
+*.pdf
+*.jpg
+*.jpeg
+*.png
+!sample/*

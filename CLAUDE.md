@@ -3,7 +3,12 @@
 Bookkeeping app for the BK-46/Siuntion Sisu T13 YJ girls' team (born 2014), a joint team of two village clubs with about 16 players. It is run by volunteers (treasurer and team managers), not accountants, so it has to be simple.
 
 ## Status
-Not started. Agree on a plan with the maintainer before writing code: what to build, where it runs, and where the data lives.
+Phase 1 (fees and payments) built: an Excel workbook in OneDrive holds the data, and a static page in `app/` opens it in the browser, makes invoices with reference numbers, matches the bank CSV and shows balances. Phase 2: sponsors (credit = 20 % of price minus printing on 18 shirts: big logo 6 €, small 4 € per shirt) and costs with receipts. Phase 3: budget vs actual and the club report.
+
+## How it works
+- `app/logic.js` pure logic (reference numbers, virtual barcode, invoices, CSV, matching, balances), `app/workbook.js` Excel mapping, `app/invoice.js` invoice HTML (FI/SV), `app/main.js` UI. ExcelJS is vendored in `app/vendor/`.
+- Tests: `node --test tests/*.test.mjs`. Sample data: `node tools/make-sample.mjs`.
+- `.gitignore` blocks spreadsheets, CSVs, PDFs and images outside `sample/`.
 
 ## What it needs to handle
 - Monthly YJ fee: 30 € per player per active month (winter and spring, none in summer). Track who has been billed and who has paid.
